@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · 开卷速查手册</title>
+<style>
+  :root{ --ink:#000; --muted:#555; --tint:#f3f3f3; --tint2:#e7e7e7; --line:#000; }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:#fff; color:#111;
+    font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+    font-size:15px; line-height:1.72;
+  }
+  h1,h2,h3,h4,h5,.sans{ font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; }
+  .page{ max-width:1120px; margin:0 auto; padding:22px 30px 90px; }
+  a{ color:#000; }
+
+  /* 顶部工具条（仅屏幕） */
+  .topbar{
+    position:sticky; top:0; z-index:50; background:#fff; border-bottom:2px solid #000;
+    display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+    padding:7px 14px; font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:12.5px;
+  }
+  .topbar b{ font-size:13px; margin-right:6px; }
+  .topbar a, .topbar button{
+    border:1px solid #000; background:#fff; color:#000; padding:2px 8px; cursor:pointer;
+    font:inherit; text-decoration:none; border-radius:3px;
+  }
+  .topbar a:hover, .topbar button:hover{ background:#000; color:#fff; }
+
+  /* 封面 */
+  .cover{ border:2px solid #000; padding:14px 18px 12px; margin:6px 0 10px; }
+  .cover h1{ margin:0 0 2px; font-size:29px; letter-spacing:1px; }
+  .cover .sub{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:13.5px; color:#222; }
+  .cover .meta{ margin-top:8px; padding-top:8px; border-top:1px dashed #000; font-size:12.5px; color:#222; }
+  .badge{ display:inline-block; border:1px solid #000; padding:1px 6px; margin:2px 4px 2px 0; font-size:12px; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  .badge.solid{ background:#000; color:#fff; }
+
+  /* 通用排版 */
+  .lead{ font-size:14px; color:#222; }
+  .box{ border:1px solid #000; padding:8px 12px; margin:10px 0; background:#fff; }
+  .box.tint{ background:var(--tint); }
+  .box.dash{ border-style:dashed; }
+  .box h4{ margin:0 0 4px; font-size:14px; }
+  .box p{ margin:3px 0; }
+  .fml{
+    border-left:3px solid #000; background:#f7f7f7; padding:5px 10px; margin:6px 0;
+    font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    font-size:.9em; line-height:1.6; white-space:pre-wrap; word-break:break-word;
+  }
+  .kw{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-weight:700; }
+  .small{ font-size:12.5px; color:#333; }
+  .star{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:1px; }
+
+  h2.sec{
+    font-size:20px; margin:30px 0 8px; padding:4px 0 4px 10px;
+    border-left:7px solid #000; border-bottom:2px solid #000; line-height:1.35;
+  }
+  h3.sub{ font-size:16px; margin:16px 0 5px; border-bottom:1px solid #000; padding-bottom:2px; }
+  h4.mini{ font-size:14px; margin:12px 0 3px; }
+  p{ margin:5px 0; }
+  ul,ol{ margin:4px 0 6px; padding-left:22px; }
+  li{ margin:2px 0; }
+  ol.tight li, ul.tight li{ margin:0; }
+
+  /* 表格 */
+  table{ width:100%; border-collapse:collapse; margin:7px 0 10px; font-size:.9em; }
+  th,td{ border:1px solid #000; padding:4px 6px; vertical-align:top; text-align:left; }
+  th{ background:var(--tint2); font-weight:700; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  td.c,th.c{ text-align:center; }
+  tr{ break-inside:avoid; }
+  table.compact th,table.compact td{ padding:2px 5px; }
+
+  /* 目录 */
+  .toc{ border:1px solid #000; padding:8px 14px; margin:10px 0 14px; }
+  .toc h3{ margin:0 0 4px; font-size:16px; }
+  .toc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 26px; }
+  .toc ol{ list-style:none; padding:0; margin:0; }
+  .toc li{ border-bottom:1px dotted #888; padding:1px 0; font-size:13.5px; display:flex; gap:6px; }
+  .toc .n{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-weight:700; min-width:38px; }
+  .toc a{ text-decoration:none; }
+  .toc .pg{ margin-left:auto; padding-left:6px; font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:.9em; white-space:nowrap; }
+
+  /* 树形思维导图 */
+  .tree{ border:1px solid #000; padding:8px; margin:8px 0; }
+  .tree-root{
+    display:inline-block; background:#000; color:#fff; padding:2px 12px; font-weight:700;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; margin-bottom:6px;
+  }
+  .tree-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px 9px; }
+  .node{ border:1px solid #000; padding:5px 8px 6px; break-inside:avoid; }
+  .node h3{ margin:0 0 3px; font-size:13.5px; line-height:1.4; }
+  .node h3 .no{
+    display:inline-block; background:#000; color:#fff; padding:0 5px; margin-right:4px;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:12px;
+  }
+  .node h3 .t{ border-bottom:2px solid #000; }
+  .node ul{ list-style:none; margin:0 0 0 6px; padding:0 0 0 12px; border-left:1px solid #000; }
+  .node li{ position:relative; font-size:12.6px; line-height:1.55; margin:0; }
+  .node li::before{ content:""; position:absolute; left:-12px; top:.78em; width:9px; border-top:1px solid #000; }
+  .node li b{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  .node .go{ font-size:11.5px; color:#333; }
+
+  /* 章节头 */
+  .chapter{ margin-top:34px; break-before:page; }
+  .chapter.first{ break-before:auto; }
+  .ch-head{ display:flex; align-items:baseline; gap:10px; border-bottom:3px solid #000; padding:0 0 3px; margin-bottom:4px; }
+  .ch-no{ font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:26px; font-weight:800; line-height:1; }
+  .ch-title{ font-size:20px; font-weight:700; }
+  .ch-tag{ margin-left:auto; font-size:12px; font-family:"PingFang SC","Microsoft YaHei",sans-serif; border:1px solid #000; padding:1px 6px; white-space:nowrap; }
+  .ch-key{ font-size:12.6px; color:#222; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:6px; }
+
+  .cols2{ display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+  .avoid{ break-inside:avoid; }
+  .newpage{ break-before:page;  }
+
+  /* 打印 */
+  @media print{
+    @page{ size:A4; margin:10mm 8mm 12mm; }
+    body{ font-size:9.3pt; line-height:1.48; }
+    .page{ max-width:none; padding:0; margin:0; }
+    .no-print{ display:none !important; }
+    .cover{ padding:6px 10px 5px; margin:0 0 4px; }
+    .cover h1{ font-size:18pt; }
+    .cover .meta{ font-size:7.8pt; }
+    .toc{ padding:4px 10px; margin:4px 0 6px; }
+    .toc h3{ font-size:11pt; margin:0 0 1px; }
+    .toc li{ font-size:8.2pt; line-height:1.22; padding:0; }
+    h2.sec{ font-size:15pt; margin:14px 0 5px; break-after:avoid; }
+    h3.sub{ font-size:12pt; break-after:avoid; }
+    .chapter{ margin-top:0; break-before:page; }
+    .chapter.first{ break-before:auto; }
+    .ch-no{ font-size:22pt; }
+    .ch-title{ font-size:15pt; }
+    .tree{ padding:6px; }
+    .tree-grid{ gap:3px 5px; }
+    .node{ padding:4px 6px 5px; }
+    .node li{ font-size:7.5pt; line-height:1.32; }
+    .node h3{ font-size:8.8pt; }
+    table{ font-size:8.6pt; break-inside:auto; }
+    thead{ display:table-header-group; }
+    tr{ break-inside:avoid; }
+    .fml{ font-size:8.6pt; }
+    a{ color:#000 !important; text-decoration:none !important; }
+    .box,.node,.fml{ break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <b>{{TITLE}} · 开卷速查</b>
+  <a href="#toc">目录</a>
+  <a href="#map">思维导图</a>
+  <a href="#predict">题型预测</a>
+  <a href="#index">关键词索引</a>
+  <button onclick="window.print()">打印 / 存为 PDF</button>
+</div>
+
+<div class="page">
+
+<!-- ========== 1. 封面 + 使用说明 ========== -->
+<div class="cover">
+  <h1>{{TITLE}} · 开卷速查手册</h1>
+  <div class="sub">{{EXAM_STRUCTURE}}｜单文件 · 纯黑白 · A4 打印版</div>
+  <div class="meta">
+    <span class="badge solid">覆盖范围</span> {{SCOPE}}
+    <span class="badge">依据</span> {{SOURCES}}<br>
+    <span class="badge">使用方式</span> 先看思维导图与题型预测 → 再查关键词索引 → 翻开对应章节
+  </div>
+</div>
+
+<h2 class="sec" id="how">使用说明（考前 30 秒读完）</h2>
+<div class="box tint">
+  <h4>三步检索法</h4>
+  <ol class="tight">
+    <li><b>读题圈关键词</b>：如「{{KEYWORD}}」「{{KEYWORD}}」。</li>
+    <li><b>查 §3 关键词索引</b>：关键词 → 章节 → 翻到对应 §。</li>
+    <li><b>照模板写</b>：定义 / 原理 → 分点 → 总结；分析题按「定性 → 原理 → 逐条对应 → 结论」。</li>
+  </ol>
+</div>
+
+<h3 class="sub">题型与答题模板</h3>
+<table>
+  <thead><tr><th style="width:15%">题型</th><th style="width:10%">分值</th><th>阅卷人想看到的</th></tr></thead>
+  <tbody>
+    <tr><td><b>简答题</b></td><td class="c">{{N}} 分</td><td>① 定义 ② 3–6 条要点 ③ 一句总结；比较题画两列对比表。</td></tr>
+    <tr><td><b>分析题</b></td><td class="c">{{N}} 分</td><td>定性 → 列原理 → 逐条对应材料 → 结论与建议。</td></tr>
+  </tbody>
+</table>
+
+<!-- ========== 2. 目录（页码渲染后回填） ========== -->
+<div class="toc" id="toc">
+  <h3>目 录</h3>
+  <div class="toc-grid">
+    <ol>
+      <li><span class="n">§1</span><a href="#map">思维导图 · 知识地图</a><span class="pg">p.1</span></li>
+      <li><span class="n">§2</span><a href="#predict">考点 → 题型预测表</a><span class="pg">p.2</span></li>
+      <li><span class="n">§3</span><a href="#index">关键词速查索引</a><span class="pg">p.3</span></li>
+      <li><span class="n">§4</span><a href="#lite">精简版 · 考前 1 小时</a><span class="pg">p.4</span></li>
+      <li><span class="n">§5</span><a href="#c1">第 1 章　…</a><span class="pg">p.5</span></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ========== 3. 思维导图 ========== -->
+<h2 class="sec newpage" id="map">§1　思维导图 · 知识地图</h2>
+<p class="lead small">读法：先找章节，再看关键词；关键词后的「→ §」就是详细版位置。</p>
+<div class="tree">
+  <div class="tree-root">知识树</div>
+  <div class="tree-grid">
+    <section class="node">
+      <h3><span class="no">01</span><span class="t">章节名</span></h3>
+      <ul>
+        <li><b>关键词</b>：一句话</li>
+        <li><b>关键词</b>：一句话</li>
+        <li class="go">→ §5</li>
+      </ul>
+    </section>
+    <section class="node">
+      <h3><span class="no">02</span><span class="t">章节名</span></h3>
+      <ul>
+        <li><b>关键词</b>：一句话</li>
+        <li class="go">→ §6</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<!-- ========== 4. 题型预测 ========== -->
+<h2 class="sec" id="predict">§2　考点 → 题型预测表</h2>
+<table class="compact">
+  <thead><tr><th style="width:6%">章</th><th style="width:26%">最可能的简答题</th><th style="width:44%">最可能的分析题</th><th style="width:9%">优先</th><th style="width:15%">翻到</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>…</td><td>…</td><td class="c star">★★★</td><td><a href="#c1">§5</a></td></tr>
+  </tbody>
+</table>
+
+<!-- ========== 5. 关键词索引 ========== -->
+<h2 class="sec" id="index">§3　关键词速查索引</h2>
+<table class="compact">
+  <thead><tr><th style="width:22%">题干关键词</th><th style="width:10%">去这里</th><th>一句话答案</th></tr></thead>
+  <tbody>
+    <tr><td>关键词</td><td class="c"><a href="#c1">§5</a></td><td>答题第一句就写它。</td></tr>
+  </tbody>
+</table>
+
+<!-- ========== 6. 精简版 ========== -->
+<h2 class="sec" id="lite">§4　精简版（考前 1 小时背）</h2>
+<div class="tree-grid">
+  <section class="node">
+    <h3><span class="no">01</span><span class="t">章节名</span></h3>
+    <ul><li><b>必背点</b>：一句话</li></ul>
+  </section>
+</div>
+
+<!-- ========== 7. 详细版（每章一节） ========== -->
+<section class="chapter" id="c1">
+  <div class="ch-head">
+    <span class="ch-no">第1章</span>
+    <span class="ch-title">章节名</span>
+    <span class="ch-tag">★★★ 必考</span>
+  </div>
+  <div class="ch-key">关键词：… · … · …</div>
+
+  <h3 class="sub">1.1 小节</h3>
+  <ul>
+    <li><b>术语</b>：定义。</li>
+  </ul>
+  <div class="fml">公式或流程写这里</div>
+  <div class="box tint">
+    <h4>可背的答题框</h4>
+    <p>定义 → 步骤 → 例子。</p>
+  </div>
+</section>
+
+</div><!-- /.page -->
+</body>
+</html>
