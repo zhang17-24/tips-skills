@@ -7,7 +7,7 @@
 | 路径 | 内容 |
 |---|---|
 | [`tips/macos-dynamic-wallpaper.md`](tips/macos-dynamic-wallpaper.md) | macOS 用自己的视频做动态壁纸：方案对比、性能分析、无 GUI 导入技巧 |
-| [`skills/printable-exam-handbook/`](skills/printable-exam-handbook/) | Skill：把课程资料 / PPT / 录音整理成 A4 黑白开卷速查手册（单文件 HTML） |
+| [`skills/printable-exam-handbook/`](skills/printable-exam-handbook/) | Skill：把课程资料 / PPT / 录音整理成 A4 黑白开卷速查手册（单文件 HTML，自动分页与目录页码） |
 
 ## Skill 安装
 

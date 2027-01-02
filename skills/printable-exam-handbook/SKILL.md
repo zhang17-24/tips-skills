@@ -35,17 +35,17 @@ metadata:
 
 ## 版式与打印
 
-直接用 [template.html](template.html) 的 CSS 骨架，不要从零写。要点：
+用 [template.html](template.html) 的 CSS 与内联分页器，不要从零写。要点：
 
-- `@page { size: A4; margin: 10mm 8mm 12mm; }`；正文 9.3pt，表格 8.6pt，树状图 7.5pt。
-- 屏幕有顶部工具条与「打印 / 存为 PDF」按钮，打印时 `.no-print { display:none }`。
-- 每章 `break-before: page`；标题 `break-after: avoid`。
-- **表格允许跨页**：`table{break-inside:auto}`、`tr{break-inside:avoid}`、`thead{display:table-header-group}`。把 table 设为 avoid 会制造大量半空白页。
-- `.box / .fml / .node` 尽量 `break-inside:avoid`；长框放不下时允许断，别让整页空着。
-- 目录字号 8.2pt、行高 1.22；先压缩目录再考虑删条目。§1 思维导图前强制分页。
-- **章节少（≤3 章）时，不要给中间 § 加 `newpage`**，否则必然出现半空白页；只有导图和大表需要强制新页。
-- Chrome 的 `break-after:avoid` 对「标题 + 紧跟表格」不生效；若标题落在页底，给该节手动 `newpage` 或缩短前文。
-- 颜色只用 `#000 / #fff / #f3f3f3 / #e7e7e7`；加 `print-color-adjust: exact` 保留灰底。
+- **固定 A4 页**：`.sheet` 210×297mm，`padding:10mm 8mm 16mm`，页脚自动显示 `第 N 页 / 共 M 页`。
+- **打印**：`@page{size:A4;margin:0}`；`@media print` 中每个 `.sheet` 一页、`break-after:page`，最后一个 `auto`。页边距由 sheet 的 padding 提供，不交给浏览器。
+- **JS 分页器**：内容放在 `.page` 的连续流里，加载后按块搬进 `.sheet`。`template.html` 已内联。
+- **必须用打印字号测量**：在 `.sheet` 作用域内写死正文 9.3pt、表格 8.6pt、树 7.5pt、目录 8.2pt。用屏幕 15px 测量会把页面撑大，打印页数失控。
+- **目录页码自动回填**：分页完成后按 `a[href="#id"]` 找目标所在 sheet，写入 `.pg`。章节 id 要跟着 `.ch-head` 搬走。
+- **不截断**：表格按行、列表按项拆分；首行/首项放不下就换页并带走标题；`.sheet-body` 不应出现 `scrollHeight > clientHeight`。
+- **标题不落单**：标题后紧跟表格/列表时，换页要 `popTrailingHeadings()` 一起搬走。
+- **颜色**：只用 `#000 / #fff / #f3f3f3 / #e7e7e7`；加 `print-color-adjust: exact` 保留灰底。
+- **章节少（≤3 章）** 时不要给中间 § 加 `newpage`；正常正文自然流。
 
 ## 内容抽取
 
@@ -61,15 +61,15 @@ metadata:
 2. **抽取**：PDF 文本 → 图片重点 → 录音转写。
 3. **列大纲**：章 → 知识点 → 可能题型 → 答案要点。
 4. **写 HTML**：复制 `template.html`，逐块填内容；保持单文件。
-5. **渲染与回填**：Chrome headless `--print-to-pdf`，用 PyMuPDF 查每章实际页码，回填目录的 `p.X`，再渲染。**这是迭代循环**：改内容 → 渲染 → 重新定位 → 回填 → 再渲染，直到页码稳定。
-6. **验证**：HTML 标签闭合与锚点、页数、低文字量页面（<500 字符）、缩略图总览、抽查表格/思维导图。
+5. **分页与渲染**：浏览器打开时 JS 自动分页并回填目录页码；Chrome headless 打印要加 `--virtual-time-budget=5000` 等 JS 跑完。导出 PDF 后核对：`.sheet` 数 = PDF 页数、目录页码 = 实际页。
+6. **验证**：HTML 标签闭合与锚点；`sheet-body.scrollHeight <= clientHeight`；无空页、无孤立标题；缩略图抽查表格/思维导图。
 7. **交付**：HTML 必给；可另存一份打印版 PDF，并在回复里给路径。
 
 ## 常见坑
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| 目录页码对不上 | 先写死页码再改内容 | 渲染后按标题搜索页码，回填再渲染 |
+| 目录页码不对 | 目标 id 在隐藏 source 里 / 分页器没跑完 | id 搬到 `.ch-head`；打印前等 JS 完成 |
 | 大量半空白页 | `table{break-inside:avoid}` | 表格改为可跨页，只锁 `tr` |
 | 思维导图被挤到第 3 页 | 目录溢出把 §1 顶走 | 压目录字号/行距，§1 强制分页，树节点 7.5pt |
 | 打印出彩色 | 用了彩色高亮 | 全部改黑白灰；只靠字重、边框、底纹 |
@@ -77,10 +77,14 @@ metadata:
 | 一章只剩两行落单 | 章末强制分页 | 删/并章节末尾冗余句，或接受并检查 |
 | 教材内容与 PPT 冲突 | 两套来源混用 | 以老师最后一课和 PPT 为准，教材补充放附录 |
 | 没检查打印效果 | 只看浏览器 | 必须导出 PDF 看页数和缩略图 |
-| 页码回填一次后仍偏差 | 内容仍在变，分页会漂 | 按「渲染 → 定位 → 回填 → 再渲染」循环到稳定 |
 | 标题在页底、表格跳下一页 | Chrome 不实现标题对表格的避让 | 该节手动 `newpage`，或压缩前文 |
 | 框只差几 pt 被整块顶走 | `.box{break-inside:avoid}` | 前文留至少一行余量；或允许该框断页 |
 | 只有 2–3 章却到处半空白 | 中间 § 也加了 `newpage` | 只给导图/大表强制分页，正文自然流 |
+| 打印页数暴涨 / 每块一页 | 分页器在屏幕 15px 字号下测量 | `.sheet` 内写死打印字号再测量 |
+| `.pages` 隐藏时测量全为 0 | `display:none` 不参与布局 | 用 `visibility:hidden` + `display:block` |
+| 最后一页仍溢出几 px | 只比 `scrollHeight`，漏掉 margin | 用「最后一个子元素 bottom + marginBottom」判断 |
+| 表/列表第一行放不下被强塞 | 空页时直接 append | 有内容就换页并带走标题；空页才强制放 |
+| 目录页码不更新 | `chapter` 的 id 留在隐藏的 source 上 | 把 id 搬到 `.ch-head` 再分页 |
 
 ## 验收清单
 
@@ -92,9 +96,14 @@ metadata:
 - [ ] 计算题有步骤和数值答案
 - [ ] 未覆盖章节有说明或附录
 - [ ] 全部黑白灰；A4 打印无彩色
-- [ ] 导出 PDF 检查过页数、目录页码、低内容页
+- [ ] 每页固定 A4 `.sheet`，页脚有自动页码
+- [ ] 目录页码由分页器回填，与 PDF 实际页一致
+- [ ] 无 `.sheet-body` 溢出、无空页、无孤立标题
+- [ ] PDF 页数 = `.sheet` 数量
 - [ ] 交付时说明覆盖范围与打印方式
 
 ## 模板
 
-[template.html](template.html)：完整 CSS + 骨架。复制后替换 `{{TITLE}}`、`{{EXAM_STRUCTURE}}`、`{{SCOPE}}`、`{{SOURCES}}`、`{{KEYWORD}}`、`{{N}}`，再替换示例目录与章节内容。
+[template.html](template.html)：完整 CSS + 骨架 + 内联分页器。复制后替换 `{{TITLE}}`、`{{EXAM_STRUCTURE}}`、`{{SCOPE}}`、`{{SOURCES}}`、`{{KEYWORD}}`、`{{N}}`，再替换示例目录与章节内容。目录里的 `p.X` 不用手改，分页器会回填。
+
+[pagination.js](pagination.js)：分页器源码（与模板内联的版本一致），需要单独调整分页逻辑时改这里，再同步进模板。
